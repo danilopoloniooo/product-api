@@ -2,6 +2,13 @@
 
 API REST de gerenciamento de produtos com autenticação JWT (access + refresh token) e autorização baseada em roles (USER / ADMIN).
 
+🔗 **API em produção**: https://product-api-0w05.onrender.com
+(hospedada no plano gratuito do Render — a primeira requisição pode levar ~30s pra "acordar" o servidor, depois disso responde normal)
+
+Teste rápido: https://product-api-0w05.onrender.com/health deve retornar `{"status":"ok"}`
+
+📬 **Collection do Postman**: [`postman_collection.json`](./postman_collection.json) — importe no Postman e teste todos os endpoints sem escrever nenhum comando.
+
 ## Stack
 
 - Node.js + Express
@@ -101,13 +108,25 @@ Envie o access token no header:
 Authorization: Bearer <accessToken>
 ```
 
-## Exemplo de fluxo (para testar no Postman)
+## Exemplo de fluxo (para testar no Postman ou via curl)
 
 1. `POST /auth/register` → cria a conta
 2. `POST /auth/login` → recebe `accessToken` e `refreshToken`
 3. `GET /users/me` com o header `Authorization: Bearer <accessToken>`
 4. Quando o access token expirar (15min por padrão): `POST /auth/refresh` enviando `{ "refreshToken": "..." }` para pegar um novo access token
 5. `POST /auth/logout` enviando `{ "refreshToken": "..." }` para revogar
+
+Exemplo com curl, usando a API em produção:
+
+```bash
+curl -X POST https://product-api-0w05.onrender.com/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Teste","email":"teste@example.com","password":"Senha123"}'
+
+curl -X POST https://product-api-0w05.onrender.com/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"teste@example.com","password":"Senha123"}'
+```
 
 ## Regras de validação
 
